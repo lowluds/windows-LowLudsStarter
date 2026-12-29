@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+# When used as Bash's startup file, apply the prompt after user settings.
+if [[ ${PROJECT_SHELL_RC:-} == "${BASH_SOURCE[0]}" && $- == *i* ]]; then
+    unset PROJECT_SHELL_RC
+    if [[ -r ~/.bashrc ]]; then
+        . ~/.bashrc
+    fi
+    PS1='\u@\h \w > '
+    return 0
+fi
+
+run_project_shell() {
+    unset -f run_project_shell
+    local project entry
+    project=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P) || return 1
+    entry="${OPERATING_SYSTEM_TOOL_FOLDER:-$HOME/code/operating_system/tool}/posix/shell"
+    if [[ ! -r "$entry" ]]; then
+        printf 'Missing shared shell: %s. Set OPERATING_SYSTEM_TOOL_FOLDER to the shared tool checkout.\n' "$entry" >&2
+        return 1
+    fi
+    export PROJECT_ROOT_FOLDER="$project"
+    if [[ ${BASH_SOURCE[0]} != "$0" ]]; then
+        . "$entry" "$@"
+    else
+        cd -- "$project" || return 1
+        . "$entry" "$@" || return
+        export PROJECT_SHELL_RC="$project/tool/shell"
+        exec bash --rcfile "$PROJECT_SHELL_RC" -i "$@"
+    fi
+}
+
+run_project_shell "$@"
