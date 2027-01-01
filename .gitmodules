@@ -1,9 +1,9 @@
 [submodule "operating_system"]
 	path = operating_system
-	url = https://github.com/ca2/windows-operating_system
+	url = ../../ca2/windows-operating_system
 [submodule "port"]
 	path = port
-	url = https://github.com/cpp-port/windows-simple-port
+	url = ../../cpp-port/windows-simple-port
 [submodule "source"]
 	path = source
-	url = https://github.com/lowluds/LowLudsStarter-source
+	url = ../LowLudsStarter-source
